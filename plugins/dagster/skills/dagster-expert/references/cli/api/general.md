@@ -19,9 +19,9 @@ Decide once, at the start of the task:
 
 ## Falling back to the CLI
 
-Falling back is expected, not a failure. The server covers most read paths but leaves real gaps — compute logs, server-side event filtering, fetching a single Issue, asset events and evaluations, schedules, sensors, and secrets among them. Use the CLI whenever the operation you need has no tool, even in the middle of an otherwise MCP-based task.
+Falling back is expected, not a failure. The server covers most read paths but leaves real gaps — compute logs, server-side event filtering, fetching a single Issue, asset events and evaluations, and secrets among them. Use the CLI whenever the operation you need has no tool, even in the middle of an otherwise MCP-based task.
 
-What to avoid is switching paths for the *same* call: do not launch a run through MCP and then launch it again through the CLI, or page through one result set alternating between them.
+What to avoid is switching paths for the _same_ call: do not launch a run through MCP and then launch it again through the CLI, or page through one result set alternating between them.
 
 When you do fall back, keep both paths pointed at the same place:
 
@@ -38,7 +38,8 @@ When you do fall back, keep both paths pointed at the same place:
 
 - Nearly every tool takes a required `deployment_name`. Call `list_deployments` first if you don't already know it.
 - Asset keys are passed as **path segment lists** (`["warehouse", "orders"]`), not the slash-separated strings the CLI uses (`warehouse/orders`).
-- Paginated tools (`list_runs`, `get_assets`, `get_run_logs`) return a cursor; pass it back to fetch the next page.
+- Paginated tools (`list_runs`, `get_assets`, `get_run_logs`, `list_asset_partition_keys`, `get_schedule_ticks`, `get_sensor_ticks`) return a cursor; pass it back to fetch the next page.
+- Schedule and sensor names can repeat across repositories. When one does, the name-based schedule and sensor tools fail with "Multiple ... found" and list the matching `location@repository` origins; retry with `code_location_name` and `repository_name` set to the one you mean.
 
 ## Using the `dg api` CLI
 

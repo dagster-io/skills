@@ -10,6 +10,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - **Dagster+ MCP Server**: Added configuration for the Dagster+ MCP server to bundle it with the plugin.
+- **dagster-expert**: Documented the Dagster+ MCP server's tools for schedules and sensors (including
+  starting and stopping them), partitions and dynamic partitions, backfills, column lineage, code
+  location redeploys, and custom metrics.
 - **Plugin metadata**: The plugin manifest now declares `author`, `license`, `homepage`,
   `repository`, and `keywords` so marketplace listings show full attribution.
 
@@ -23,7 +26,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
   /plugin uninstall dagster-expert
   ```
-  
+
   See [Upgrading from `dagster-expert`](./README.md#upgrading-from-dagster-expert).
 
 - **Repository layout**: Plugin sources now live under `plugins/` instead of `skills/`, so the

@@ -31,6 +31,8 @@ The MCP server also offers run actions with no CLI counterpart. All three requir
 
 `strategy` is `FROM_FAILURE` (default), `ALL_STEPS`, or `FROM_ASSET_FAILURE`. Retrying only the failed portion of a run or backfill is the `FROM_FAILURE` default; pass `ALL_STEPS` to re-execute everything.
 
+To launch a new backfill, follow its progress, or cancel it, see [backfills](../backfill.md).
+
 ## Reference Files Index
 
 <!-- BEGIN GENERATED INDEX -->

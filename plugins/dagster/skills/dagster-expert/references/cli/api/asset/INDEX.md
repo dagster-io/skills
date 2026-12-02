@@ -20,6 +20,13 @@ The MCP server also resolves an asset's code location, which no `dg api asset` c
 
 These answer "which code location defines this asset", and are distinct from [`dg api code-location`](../code-location/INDEX.md), which manages code locations themselves.
 
+Other asset tools with no CLI counterpart:
+
+- `get_column_lineage` — for each column, the upstream asset columns it is derived from. It uses the latest materialization's lineage and falls back to the asset definition's; an asset that reports no lineage returns no columns. Only the latest materialization is checked, so for a partitioned asset, lineage reported by other partitions is not used.
+- `list_asset_partition_statuses`, `list_asset_partition_keys`, and `get_asset_partition_definition` — per-partition status, partition keys, and partition definition. See [`get-partition-status`](./get-partition-status.md).
+
+To add or delete dynamic partitions, see [dynamic partitions](../dynamic-partitions.md). To backfill partitions, see [backfills](../backfill.md).
+
 ## Reference Files Index
 
 <!-- BEGIN GENERATED INDEX -->
