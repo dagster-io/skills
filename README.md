@@ -4,7 +4,7 @@
 
 # Dagster Skills
 
-AI assistant skills for building workflows and data pipelines using Dagster. It bundles the `dagster-expert` skill for authoring pipelines and the [Dagster+ MCP server](https://docs.dagster.io/getting-started/ai-tools/dagster-mcp) for access to your Dagster+ deployment.
+AI assistant skills for building workflows and data pipelines using Dagster. It bundles the `dagster-expert` skill for authoring pipelines, the `migrating-airflow-to-dagster` skill for moving off Airflow, the `dagster-community-components` skill for the community component registry, and the [Dagster+ MCP server](https://docs.dagster.io/getting-started/ai-tools/dagster-mcp) for access to your Dagster+ deployment.
 
 **Compatible with Claude Code, Cursor, OpenAI Codex, GitHub Copilot, OpenCode, Pi, and other Agent Skills-compatible tools.**
 
@@ -146,6 +146,64 @@ What's the proper way to partition my assets?
 Help me debug why my materialization failed
 How should I structure my project for multiple pipelines?
 Launch all assets tagged with priority=high
+```
+
+### `migrating-airflow-to-dagster`
+
+A method and toolkit for migrating Apache Airflow DAGs (self-managed, MWAA, Cloud Composer or
+Astronomer) to Dagster, and showing that they still behave the same. Load it alongside
+`dagster-expert`, which stays the authority for Dagster APIs.
+
+**What you can do:**
+
+- Inventory an Airflow project without importing its code, then plan the migration in waves
+- Choose per DAG between observing (Airlift), bridging, and a native rewrite
+- Convert DAGs to Dagster assets, schedules and sensors with a deterministic converter, or rewrite
+  them from a generated spec, with both routes checked by the same gates
+- Map Connections, Variables, pools, callbacks and Cosmos dbt DAGs to their Dagster equivalents
+- Run Airflow and Dagster side by side, compare results, and write a cutover checklist per DAG
+
+The scripts need Python with `dagster`, `dagster-dg-cli`, `jinja2`, `croniter` and `pyyaml`, and a
+separate virtual environment with the project's Airflow version for extraction. The skill is
+maintained upstream in
+[eric-thomas-dagster/dagster-community-components-cli](https://github.com/eric-thomas-dagster/dagster-community-components-cli)
+under the MIT license, and the copy here is kept byte-for-byte in sync with it. Its rewrite route
+also uses the `dagster-community-components` skill below.
+
+**Example prompts:**
+
+```
+Assess our Airflow repo for a migration to Dagster
+What does a TaskFlow DAG with dynamic task mapping become in Dagster?
+Convert the DAGs in ./dags to a Dagster project and tell me what you could not convert
+Write the cutover checklist for the orders_daily DAG
+```
+
+### `dagster-community-components`
+
+Discover and use components from the
+[Dagster Community Components](https://dagster-component-ui.vercel.app) registry, a catalog of
+higher-level building blocks for ingestion, vendor integrations, sensors, reverse ETL, ML scoring and
+more. Load it alongside `dagster-expert`.
+
+**What you can do:**
+
+- Search the registry by vendor or capability before writing an asset, resource or sensor by hand
+- Read a component's real schema and write a correct `defs.yaml` for it
+- Add, update and pin components with the `dagster-component` CLI
+- Decide between a registry component, an official `dagster-<vendor>` integration and custom code
+
+The CLI runs without an install through
+`uvx --from dagster-community-components-cli dagster-component`. The skill is maintained upstream in
+[eric-thomas-dagster/dagster-community-components-cli](https://github.com/eric-thomas-dagster/dagster-community-components-cli)
+under the MIT license, and the copy here is kept byte-for-byte in sync with it.
+
+**Example prompts:**
+
+```
+Is there a component for reverse ETL into HubSpot?
+Build a demo pipeline from Salesforce to Snowflake using registry components
+Write the defs.yaml for the snowflake_workspace component
 ```
 
 ## Dagster+ MCP

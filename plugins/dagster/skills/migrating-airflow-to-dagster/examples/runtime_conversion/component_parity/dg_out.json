@@ -1,0 +1,106 @@
+{
+ "copy by url": {
+  "result": null,
+  "success": true,
+  "calls": [
+   [
+    "copy_object",
+    "{'Bucket': 'b', 'Key': 'dst.txt', 'CopySource': {'Bucket': 'b', 'Key': 'src.txt'}, 'ACL': 'private'}"
+   ]
+  ]
+ },
+ "copy by bucket+key": {
+  "result": null,
+  "success": true,
+  "calls": [
+   [
+    "copy_object",
+    "{'Bucket': 'b2', 'Key': 'dst.txt', 'CopySource': {'Bucket': 'b', 'Key': 'src.txt'}, 'ACL': 'private'}"
+   ]
+  ]
+ },
+ "delete keys": {
+  "result": null,
+  "success": true,
+  "calls": [
+   [
+    "delete_objects",
+    "{'Bucket': 'b', 'Delete': {'Objects': [{'Key': 'a'}, {'Key': 'b'}]}}"
+   ]
+  ]
+ },
+ "delete reports an error": {
+  "result": null,
+  "success": false,
+  "calls": [
+   [
+    "delete_objects",
+    "{'Bucket': 'b', 'Delete': {'Objects': [{'Key': 'a'}, {'Key': 'bad'}]}}"
+   ]
+  ]
+ },
+ "delete 1500 keys": {
+  "result": null,
+  "success": true,
+  "calls": [
+   [
+    "delete_objects",
+    "1000"
+   ],
+   [
+    "delete_objects",
+    "500"
+   ]
+  ]
+ },
+ "list prefix": {
+  "result": [
+   "p/a",
+   "p/b"
+  ],
+  "success": true,
+  "calls": [
+   [
+    "paginate",
+    "list_objects_v2",
+    "{'Bucket': 'b', 'Prefix': 'p/'}"
+   ]
+  ]
+ },
+ "upload replace": {
+  "result": null,
+  "success": true,
+  "calls": [
+   [
+    "upload_file",
+    "['/var/folders/84/n83b05vs2b5fz8nkxcfk5dj40000gn/T/tmpuawq2gy8.txt', 'b', 'k/f.txt']",
+    "{}"
+   ]
+  ]
+ },
+ "upload no replace, key exists": {
+  "result": null,
+  "success": false,
+  "calls": [
+   [
+    "head_object",
+    "{'Bucket': 'b', 'Key': 'exists.txt'}"
+   ]
+  ]
+ },
+ "upload no replace, key absent": {
+  "result": null,
+  "success": true,
+  "calls": [
+   [
+    "head_object",
+    "{'Bucket': 'b', 'Key': 'k/new.txt'}"
+   ],
+   [
+    "upload_file",
+    "['/var/folders/84/n83b05vs2b5fz8nkxcfk5dj40000gn/T/tmpuawq2gy8.txt', 'b', 'k/new.txt']",
+    "{}"
+   ]
+  ]
+ }
+}
