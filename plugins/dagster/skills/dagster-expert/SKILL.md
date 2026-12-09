@@ -39,6 +39,15 @@ uv run dg list defs
 uv run dg launch --assets my_asset
 ```
 
+## Companion Skills
+
+This plugin ships two more skills. Load them alongside this one when the task calls for it:
+
+- **`migrating-airflow-to-dagster`** — migrating, converting, or porting Apache Airflow DAGs (including MWAA, Cloud Composer, or Astronomer) to Dagster, assessing such a migration, or mapping an Airflow construct to its Dagster equivalent.
+- **`dagster-community-components`** — searching the Dagster Community Components registry for a ready-made component before hand-writing an asset, resource, or sensor, and writing `defs.yaml` for a registry component.
+
+This skill remains the authority for Dagster APIs and the `dg` CLI when either companion is in use.
+
 ## CRITICAL: Always Read Reference Files Before Answering
 
 NEVER answer from memory or guess at CLI commands, APIs, or syntax. ALWAYS read the relevant reference file(s) from the Reference Index below before responding.

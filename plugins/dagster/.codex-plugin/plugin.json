@@ -19,7 +19,7 @@
   "interface": {
     "displayName": "Dagster",
     "shortDescription": "Build and run data pipelines",
-    "longDescription": "Build and operate data pipelines with Dagster. The dagster-expert skill provides guidance on assets, components, integrations, schedules, sensors, declarative automation, and the dg CLI. Connect your Dagster+ account with the Dagster MCP server to inspect deployments, assets, runs, logs, alert policies, and Insights metrics, and perform supported actions such as launching, re-executing, and terminating runs.",
+    "longDescription": "Build and operate data pipelines with Dagster. The dagster-expert skill provides guidance on assets, components, integrations, schedules, sensors, declarative automation, and the dg CLI. The migrating-airflow-to-dagster skill plans and converts Airflow DAGs to Dagster and checks the result against Airflow, and the dagster-community-components skill finds ready-made components in the community registry. Connect your Dagster+ account with the Dagster MCP server to inspect deployments, assets, runs, logs, alert policies, and Insights metrics, and perform supported actions such as launching, re-executing, and terminating runs.",
     "developerName": "Prefect Technologies",
     "category": "Developer Tools",
     "capabilities": ["Read Dagster+ data", "Write data pipelines", "Launch runs", "Update Dagster+ alerts"],

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from dagster_skills_evals.execution import execute_prompt
+from dagster_skills_evals.execution import execute_prompt, run_claude_headless
 from dagster_skills_evals_tests.conftest import BaselineManager
 from dagster_skills_evals_tests.utils import unset_virtualenv, write_function_body
 
@@ -238,3 +238,42 @@ Make sure to verify that the new tags are included in the asset definitions.
             os.environ.pop("TOKEN", None)
         else:
             os.environ["TOKEN"] = old_token
+
+
+_DAGSTER_PLUGIN_DIR = Path(__file__).resolve().parents[2] / "plugins" / "dagster"
+
+_AIRFLOW_DAG = """\
+from datetime import datetime
+
+from airflow import DAG
+from airflow.operators.bash import BashOperator
+
+with DAG("orders_daily", start_date=datetime(2024, 1, 1), schedule="@daily", catchup=False):
+    extract = BashOperator(task_id="extract", bash_command="echo extract")
+    load = BashOperator(task_id="load", bash_command="echo load")
+    extract >> load
+"""
+
+
+def test_airflow_migration_triggers_migration_skill():
+    """A plain Airflow migration ask, with no slash command, should load migrating-airflow-to-dagster."""
+    prompt = (
+        "We want to move the Airflow DAGs in this repo to Dagster. Before changing anything, "
+        "tell me which DAGs are here and how you would approach the migration. Do not write any files."
+    )
+
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        dags_dir = Path(tmp_dir) / "dags"
+        dags_dir.mkdir()
+        (dags_dir / "orders_daily.py").write_text(_AIRFLOW_DAG)
+
+        result = run_claude_headless(
+            prompt=prompt, target_dir=tmp_dir, plugins_dir=str(_DAGSTER_PLUGIN_DIR)
+        )
+
+        skill_calls = [
+            json.dumps(usage["input"]) for usage in result.tool_usages if usage["name"] == "Skill"
+        ]
+        assert any("migrating-airflow-to-dagster" in call for call in skill_calls), (
+            f"migrating-airflow-to-dagster was not loaded; Skill calls: {skill_calls}"
+        )
