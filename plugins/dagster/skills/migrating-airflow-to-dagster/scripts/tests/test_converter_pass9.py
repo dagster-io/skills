@@ -32,10 +32,16 @@ def _bind(fn, *a, **k):
 
 # ---- a container "runs" by executing the command in a subprocess ---------------------------------------------------------------------------------------------------------
 
+_CONTAINER_EXECUTABLES = {"python3": sys.executable, "python": sys.executable, "sh": "/bin/sh", "echo": "/bin/echo"}
+
+
 def _run_command(command, env):
-    """What a container does with `command`: the wrapper script is run by the current interpreter (it has dagster-pipes); stdout is the container log."""
-    cmd = [sys.executable if command[0] in ("python3", "python") else command[0], *command[1:]]
-    p = subprocess.run(cmd, env={**os.environ, **{str(k): str(v) for k, v in env.items()}}, capture_output=True, text=True, timeout=120)
+    """What a container does with `command`: the wrapper script is run by the current interpreter (it has dagster-pipes); stdout is the container log.
+    Only the executables the converter's containers use are run (the fake engines take commands from HTTP request bodies); anything else exits 127."""
+    exe = _CONTAINER_EXECUTABLES.get(command[0]) if command else None
+    if exe is None:
+        return 127, "", f"fake container: executable not allowed: {command[:1]}"
+    p = subprocess.run([exe, *command[1:]], env={**os.environ, **{str(k): str(v) for k, v in env.items()}}, capture_output=True, text=True, timeout=120)
     return p.returncode, p.stdout, p.stderr
 
 

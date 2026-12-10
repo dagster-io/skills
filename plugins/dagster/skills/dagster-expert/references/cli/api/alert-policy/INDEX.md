@@ -17,4 +17,5 @@ When the Dagster Plus MCP server is connected, prefer its alert tools — it cov
 
 - [dg api alert-policy list](./list.md) — listing alert policies in Dagster Plus
 - [dg api alert-policy sync](./sync.md) — syncing alert policies from YAML definition
+
 <!-- END GENERATED INDEX -->

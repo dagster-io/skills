@@ -15,4 +15,5 @@ Commands for uploading and downloading artifacts in Dagster Plus.
 
 - [dg api artifact download](./download.md) — downloading an artifact from Dagster Plus
 - [dg api artifact upload](./upload.md) — uploading an artifact to Dagster Plus
+
 <!-- END GENERATED INDEX -->

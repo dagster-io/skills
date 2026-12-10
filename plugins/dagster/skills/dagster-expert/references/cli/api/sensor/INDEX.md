@@ -29,4 +29,5 @@ Starting a sensor makes it evaluate on its interval, and its first evaluation ca
 - [dg api sensor get-ticks](./get-ticks.md) — viewing sensor tick history; checking sensor evaluation results and failures
 - [dg api sensor get](./get.md) — details about a specific sensor
 - [dg api sensor list](./list.md) — listing sensors in Dagster Plus
+
 <!-- END GENERATED INDEX -->

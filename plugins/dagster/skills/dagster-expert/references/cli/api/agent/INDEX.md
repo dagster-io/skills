@@ -15,4 +15,5 @@ Commands for listing and inspecting Dagster Plus agents.
 
 - [dg api agent get](./get.md) — details about a specific Dagster Plus agent
 - [dg api agent list](./list.md) — listing agents in Dagster Plus
+
 <!-- END GENERATED INDEX -->

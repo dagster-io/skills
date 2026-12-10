@@ -115,10 +115,16 @@ Build conditions from operands and operators for specific scenarios.
 
 ```python
 condition = (
-    dg.AutomationCondition.code_version_changed().since_last_handled()
+    dg.AutomationCondition.code_version_changed().since(
+        dg.AutomationCondition.newly_requested()
+        | dg.AutomationCondition.newly_updated()
+        | dg.AutomationCondition.initial_evaluation()
+    )
     & ~dg.AutomationCondition.any_deps_missing()
 )
 ```
+
+This is what `.since_last_handled()` expands to. It is spelled out because type checkers reject `.since_last_handled()` on `code_version_changed()`, even though it runs.
 
 **After upstream success**: Execute only after a specific upstream asset updates:
 

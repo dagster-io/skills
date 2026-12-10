@@ -27,4 +27,5 @@ To find which code location defines a given **asset**, use the MCP server's `get
 - [dg api code-location delete](./delete.md) — deleting a code location from Dagster Plus
 - [dg api code-location get](./get.md) — details about a specific code location
 - [dg api code-location list](./list.md) — listing code locations in Dagster Plus
+
 <!-- END GENERATED INDEX -->

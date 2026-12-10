@@ -29,4 +29,5 @@ Starting a schedule makes it launch runs on its cron schedule. Confirm with the 
 - [dg api schedule get-ticks](./get-ticks.md) — viewing schedule tick history; checking schedule evaluation results and failures
 - [dg api schedule get](./get.md) — details about a specific schedule
 - [dg api schedule list](./list.md) — listing schedules in Dagster Plus
+
 <!-- END GENERATED INDEX -->

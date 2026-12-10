@@ -38,6 +38,9 @@ When to use:
 `MaterializeResult` records dynamic metadata each time an asset materializes. Use it as a return type for `@dg.asset` or yield it in `@multi_asset`.
 
 ```python
+from datetime import datetime
+
+
 @dg.asset
 def my_asset() -> dg.MaterializeResult:
     data = [...]

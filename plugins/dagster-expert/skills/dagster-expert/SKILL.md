@@ -17,6 +17,7 @@ Do not answer the user's Dagster question from memory. Tell them to run:
 
 /plugin uninstall dagster-expert
 ```
+
 if they are in a Claude code session. If they are in a Cursor session, instruct them to uninstall the current Dagster plugin and re-install it.
 
 Both commands matter. Installing `dagster` without uninstalling `dagster-expert` leaves two plugins providing a skill named `dagster-expert`, and this deprecated one may be chosen instead of the real one. If the user reaches this notice after already installing `dagster`, that is what has happened — have them uninstall `dagster-expert` and retry.

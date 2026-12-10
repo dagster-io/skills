@@ -21,8 +21,8 @@ from dagster_fivetran import FivetranAccountComponent
 
 
 class CustomFivetranComponent(FivetranAccountComponent):
-    def get_asset_spec(self, data) -> dg.AssetSpec:
-        spec = super().get_asset_spec(data)
+    def get_asset_spec(self, props) -> dg.AssetSpec:
+        spec = super().get_asset_spec(props)
         return spec.replace_attributes(
             group_name="warehouse_ingestion",
             kinds={"fivetran", "snowflake"},
@@ -39,10 +39,10 @@ from dagster_fivetran import FivetranAccountComponent
 
 
 class CustomFivetranComponent(FivetranAccountComponent):
-    def execute(self, context: dg.AssetExecutionContext, resource):
+    def execute(self, context: dg.AssetExecutionContext, fivetran):
         context.log.info("Starting custom pre-sync validation")
         # ... custom logic ...
-        yield from super().execute(context, resource)
+        yield from super().execute(context, fivetran)
         context.log.info("Post-sync complete")
 ```
 
@@ -56,7 +56,7 @@ from pathlib import Path
 
 class CustomComponent(ExistingStateBackedComponent):
     def write_state_to_path(self, state_path: Path) -> None:
-        state = ...  # note: you may need to inspect the parent class to determine the specific state format for `write_state_to_path()`
+        state: dict[str, str] = {}  # placeholder: inspect the parent class to determine the specific state format for `write_state_to_path()`
         state_path.write_text(dg.serialize_value(state))
 ```
 

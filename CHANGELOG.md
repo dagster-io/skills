@@ -24,6 +24,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Plugin metadata**: The plugin manifest now declares `author`, `license`, `homepage`,
   `repository`, and `keywords` so marketplace listings show full attribution.
 
+### Fixed
+
+- **dagster-expert**: Fixed code examples that failed the snippet checks (a missing `datetime` import, Ellipsis
+  placeholders, Fivetran override parameter names, and `since_last_handled()` on `code_version_changed()`)
+  and a broken link to the `dg list components` reference.
+- **Repository tooling**: `generate-index` now writes the blank line Prettier expects before the end
+  marker, and eval baselines end with a newline, so `pre-commit run --all-files` passes.
+
 ### Changed
 
 - **BREAKING**: The Dagster skill now ships in a plugin named `dagster` rather than

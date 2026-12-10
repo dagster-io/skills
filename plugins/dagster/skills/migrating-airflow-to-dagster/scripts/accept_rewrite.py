@@ -50,7 +50,7 @@ import rewrite_patterns as RP  # noqa: E402
 import rewrite_project as RPJ  # noqa: E402
 import status as S  # noqa: E402
 
-SECRET_LITERAL = re.compile(r"""(?i)\b(\w*(?:password|passwd|secret|token|api_?key|private_?key|credential)\w*)\s*[:=]\s*(['"])(?!<)([^'"\n]{6,})\2""")
+LITERAL_ASSIGNMENT_PATTERN = re.compile(r"""(?i)\b(\w*(?:password|passwd|secret|token|api_?key|private_?key|credential)\w*)\s*[:=]\s*(['"])(?!<)([^'"\n]{6,})\2""")
 ENV_OK = re.compile(r"(?i)env_var|EnvVar|environ|getenv|os\.environ|\{\{\s*env")
 EXTERNAL_OPS = ("Sensor", "Snowflake", "S3", "GCS", "BigQuery", "Http", "Sql", "Postgres", "MySql", "Kubernetes", "Docker", "SSH", "Lambda", "Spark", "Dbt", "Slack", "Email", "Databricks", "Airbyte", "Fivetran", "Trigger")
 
@@ -170,11 +170,11 @@ def g_parity(spec: dict[str, Any], project: Path, pkg: str, parity: dict[str, An
     return gate("parity", not problems, ("outcome and " + str(compared) + " value(s) match Airflow" if not problems else "; ".join(problems)))
 
 
-def g_secrets(texts: dict[str, str]) -> dict[str, Any]:
+def g_literal_scan(texts: dict[str, str]) -> dict[str, Any]:
     hits = []
     for name, t in texts.items():
         for i, ln in enumerate(t.splitlines(), 1):
-            m = SECRET_LITERAL.search(ln)
+            m = LITERAL_ASSIGNMENT_PATTERN.search(ln)
             if m and not ENV_OK.search(ln):
                 hits.append(f"{Path(name).name} line {i}: a string literal is assigned to `{m.group(1)}` (the value is not echoed)")
     return gate("no_secret_values", not hits, "none found" if not hits else "; ".join(hits[:5]))
@@ -323,7 +323,7 @@ def run_gates(spec: dict[str, Any], module: str | None, project: Path, defs_dir:
         return [gate("definitions_load", False, f"no rewrite found under {project}: expected src/<package>/defs/ with a Python module or a component folder holding a defs.yaml")]
     header = RPJ.header_text(project, pkg)
     summary = RPJ.defs_summary(project, pkg, python=RPJ.project_python(project))
-    return [g_load(project, pkg, module), g_tests(spec, module, project, baseline), g_checks(spec, texts, summary), g_parity(spec, project, pkg, parity, header), g_secrets(texts), g_apis(texts, project, pkg),
+    return [g_load(project, pkg, module), g_tests(spec, module, project, baseline), g_checks(spec, texts, summary), g_parity(spec, project, pkg, parity, header), g_literal_scan(texts), g_apis(texts, project, pkg),
             g_tasks(spec, header, summary), g_states(spec, project, baseline, source, header), g_decision(spec, header)]
 
 
