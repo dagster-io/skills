@@ -12,7 +12,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **migrating-airflow-to-dagster**: New skill for migrating Apache Airflow DAGs to Dagster: inventory,
   wave planning, a deterministic DAG converter and a spec-driven rewrite route, parity checks against
   Airflow, and per-DAG cutover checklists. Vendored from
-  `eric-thomas-dagster/dagster-community-components-cli`.
+  `eric-thomas-dagster/dagster-community-components-cli`, with fixes to parity exit codes, Snowflake
+  connection names, the rewrite gates' interpreter and parity-run resources (see the skill's
+  `PATCHES.md`).
 - **dagster-community-components**: New skill for finding and using components from the Dagster
   Community Components registry with the `dagster-component` CLI. Vendored from the same upstream.
 - **Dagster+ MCP Server**: Added configuration for the Dagster+ MCP server to bundle it with the plugin.

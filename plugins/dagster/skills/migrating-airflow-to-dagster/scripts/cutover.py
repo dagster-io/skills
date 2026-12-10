@@ -183,7 +183,8 @@ def build_checklist(dag_id: str, manifest: dict[str, Any], rep: dict[str, Any], 
     for c in sorted(rep.get("resources") or []):
         rows.append((f"Connection `{c}` (AWS)", f"resource `{c}` in `resources.py`; credentials from the default AWS credential chain", "grant the Dagster deployment the same IAM permissions"))
     for c in sorted(rep.get("snowflake_resources") or []):
-        rows.append((f"Connection `{c}` (Snowflake)", f"resource `{c}`", "`SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER`, `SNOWFLAKE_PASSWORD`"))
+        names = ((report.get("connections") or {}).get(c) or {}).get("environment") or ["SNOWFLAKE_ACCOUNT", "SNOWFLAKE_USER", "SNOWFLAKE_PASSWORD"]
+        rows.append((f"Connection `{c}` (Snowflake)", f"resource `{c}`", ", ".join(f"`{n}`" for n in names)))
     for c, v in sorted(conns.items()):
         rows.append((f"Connection `{c}` ({v['kind']})", v["read_by"], ", ".join(f"`{e}`" for e in v["environment"])))
     for name in vars_:

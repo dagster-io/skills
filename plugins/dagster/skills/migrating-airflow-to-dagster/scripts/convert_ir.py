@@ -7450,7 +7450,7 @@ def main(argv: list[str] | None = None) -> int:
         if sf_resources:
             lines.append("from dagster_snowflake import SnowflakeResource")
         lines += sorted({P.RESOURCE_KINDS[k]["import"] for k in lib_res.values()})
-        by_conn = {**{c: CN.resource_entry("aws", c) for c in resources}, **{c: CN.resource_entry("snowflake", c) for c in sf_resources},
+        by_conn = {**{c: CN.resource_entry("aws", c) for c in resources}, **{c: CN.resource_entry("snowflake", c, len(sf_resources) > 1) for c in sf_resources},
                    **{c: P.RESOURCE_KINDS[k]["ctor"](c) for c, k in lib_res.items()}}
         entries = [f"{c!r}: {ctor}" for c, ctor in sorted(by_conn.items())]
         (a.out_dir / "resources.py").write_text("\n".join(lines) + "\n\n\n@dg.definitions\ndef resources() -> dg.Definitions:\n    return dg.Definitions(resources={" + ", ".join(entries) + "})\n")
@@ -7458,7 +7458,7 @@ def main(argv: list[str] | None = None) -> int:
         report.setdefault("connections", {})
         for kind_, ids_ in (("aws", resources), ("snowflake", sf_resources)):
             for c_ in sorted(ids_):
-                report["connections"][c_] = {"kind": kind_, "environment": CN.env_names(kind_, c_), "read_by": "resource in resources.py"}
+                report["connections"][c_] = {"kind": kind_, "environment": CN.env_names(kind_, c_, kind_ == "snowflake" and len(sf_resources) > 1), "read_by": "resource in resources.py"}
     if prov_conns:                                   # what each provider connection needs, by name only: no value is ever copied
         report.setdefault("connections", {}).update({c: {"kind": k, "environment": (P.RESOURCE_KINDS[k]["env"](c) if k in P.RESOURCE_KINDS else P.ENV_KINDS[k](c)),
                                                          "read_by": "resource in resources.py" if k in P.RESOURCE_KINDS else "the step, when it runs"}

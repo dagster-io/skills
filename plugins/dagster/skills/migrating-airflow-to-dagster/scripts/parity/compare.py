@@ -5,6 +5,8 @@
 <results dir> holds af_<repo>.json and dg_<repo>.json and reports.json (repo name -> the converter's report.json). A DAG is
 "identical" when the overall outcome and every converted task's outcome match, and every returned value that both sides recorded
 matches. A DAG that FAILS on both sides is reported separately ("both failed"): the two sides agree that something is wrong, which says nothing about whether the conversion is faithful. Mapped tasks: Airflow records one instance, Dagster the collected list, so the value passes if Airflow's appears in it.
+
+Exit status: 0 only when every compared DAG is identical; 1 when any DAG differs, failed on both sides, or could not be compared.
 """
 import collections, glob, json, os, sys
 
@@ -91,7 +93,11 @@ def main(results):
         print("  -", line)
     for repo, did, why in callbacks:
         print(f"  - callback not converted, so not compared: {repo[:18]} {did[:36]} :: {why}")
+    failed = tot["differs"] + tot["no comparison (error on a side)"] + tot["both failed (not a parity result)"]
+    if failed:
+        print(f"\nPARITY FAILED: {failed} DAG(s) differ, failed on both sides, or could not be compared.")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    raise SystemExit(main(sys.argv[1]))

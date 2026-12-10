@@ -167,7 +167,7 @@ The scripts need Python with `dagster`, `dagster-dg-cli`, `jinja2`, `croniter` a
 separate virtual environment with the project's Airflow version for extraction. The skill is
 maintained upstream in
 [eric-thomas-dagster/dagster-community-components-cli](https://github.com/eric-thomas-dagster/dagster-community-components-cli)
-under the MIT license, and the copy here is kept byte-for-byte in sync with it. Its rewrite route
+under the MIT license. The copy here tracks upstream, with the fixes listed in its `PATCHES.md`. Its rewrite route
 also uses the `dagster-community-components` skill below.
 
 **Example prompts:**
@@ -196,7 +196,7 @@ more. Load it alongside `dagster-expert`.
 The CLI runs without an install through
 `uvx --from dagster-community-components-cli dagster-component`. The skill is maintained upstream in
 [eric-thomas-dagster/dagster-community-components-cli](https://github.com/eric-thomas-dagster/dagster-community-components-cli)
-under the MIT license, and the copy here is kept byte-for-byte in sync with it.
+under the MIT license, and the copy here matches upstream exactly.
 
 **Example prompts:**
 

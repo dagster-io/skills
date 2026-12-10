@@ -1,6 +1,6 @@
 .PHONY: help install lint format test clean generate-index
 
-# Skills vendored byte-for-byte from upstream; keep in step with the excludes in .pre-commit-config.yaml.
+# Skills vendored from upstream (see migrating-airflow-to-dagster/PATCHES.md); keep in step with the excludes in .pre-commit-config.yaml.
 VENDORED := ':!:plugins/dagster/skills/migrating-airflow-to-dagster/**' ':!:plugins/dagster/skills/dagster-community-components/**'
 
 help:  ## Show this help message

@@ -186,7 +186,7 @@ python3 scripts/connections_to_resources.py connections.json --out-dir connectio
 | Airflow `conn_type` | Becomes | Variables |
 |---|---|---|
 | `aws`, `s3` | `dagster_aws.s3.S3Resource()` (boto3's default credential chain) | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`, `AWS_DEFAULT_REGION` (set what your deployment needs) |
-| `snowflake` | `dagster_snowflake.SnowflakeResource(account, user, password)` | `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER`, `SNOWFLAKE_PASSWORD` (the converter's own names) |
+| `snowflake` | `dagster_snowflake.SnowflakeResource(account, user, password)` | `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER`, `SNOWFLAKE_PASSWORD` when the project has one Snowflake connection; with two or more, each gets `<CONN_ID>_SNOWFLAKE_ACCOUNT`, `_USER`, `_PASSWORD` (the converter and the export apply the same rule) |
 | `gcpbigquery`, `bigquery` | `dagster_gcp.BigQueryResource(project=...)` | `<CONN>_PROJECT`, `GOOGLE_APPLICATION_CREDENTIALS` |
 | `google_cloud_platform` | `dagster_gcp.GCSResource(project=...)` | the same |
 | `slack` | `dagster_slack.SlackResource(token=...)` | `<CONN>_TOKEN` |

@@ -18,16 +18,30 @@ def envname(conn_id: str) -> str:
     return re.sub(r"\W", "_", conn_id).upper()
 
 
-SNOWFLAKE_CTOR = "SnowflakeResource(account=dg.EnvVar('SNOWFLAKE_ACCOUNT'), user=dg.EnvVar('SNOWFLAKE_USER'), password=dg.EnvVar('SNOWFLAKE_PASSWORD'))"
+SNOWFLAKE_FIELDS = ("ACCOUNT", "USER", "PASSWORD")
+
+
+def snowflake_env(conn_id: str, per_connection: bool = False) -> list[str]:
+    """One Snowflake connection keeps the shared SNOWFLAKE_* names; with two or more, each connection gets <CONN_ID>_SNOWFLAKE_* so no two connect to one account."""
+    prefix = f"{envname(conn_id)}_SNOWFLAKE" if per_connection else "SNOWFLAKE"
+    return [f"{prefix}_{f}" for f in SNOWFLAKE_FIELDS]
+
+
+def snowflake_ctor(conn_id: str, per_connection: bool = False) -> str:
+    account, user, password = snowflake_env(conn_id, per_connection)
+    return f"SnowflakeResource(account=dg.EnvVar('{account}'), user=dg.EnvVar('{user}'), password=dg.EnvVar('{password}'))"
+
+
+SNOWFLAKE_CTOR = snowflake_ctor("")
 
 # kind -> {types: Airflow conn_type values, import, ctor(conn_id) | None, env(conn_id) -> names, requirements, registry, note}
 KINDS: dict[str, dict[str, Any]] = {
     "aws": {"types": {"aws", "s3", "amazon_web_services"}, "import": "from dagster_aws.s3 import S3Resource", "ctor": lambda c: "S3Resource()",
             "env": lambda c: ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN", "AWS_DEFAULT_REGION"], "requirements": ["dagster-aws"], "registry": ["aws_s3_resource"],
             "note": "S3Resource() uses boto3's default credential chain (these variables, a profile, or an instance/role); set only what your deployment needs"},
-    "snowflake": {"types": {"snowflake"}, "import": "from dagster_snowflake import SnowflakeResource", "ctor": lambda c: SNOWFLAKE_CTOR,
-                  "env": lambda c: ["SNOWFLAKE_ACCOUNT", "SNOWFLAKE_USER", "SNOWFLAKE_PASSWORD"], "requirements": ["dagster-snowflake"], "registry": ["snowflake_resource"],
-                  "note": "the converter's own names (not per connection), so every converted Snowflake step and this export agree"},
+    "snowflake": {"types": {"snowflake"}, "import": "from dagster_snowflake import SnowflakeResource", "ctor": lambda c, per=False: snowflake_ctor(c, per),
+                  "env": lambda c, per=False: snowflake_env(c, per), "requirements": ["dagster-snowflake"], "registry": ["snowflake_resource"],
+                  "note": "one Snowflake connection uses the shared SNOWFLAKE_* names; with two or more, each gets <CONN_ID>_SNOWFLAKE_* (the converter and this export apply the same rule)"},
     "bigquery": {"types": {"gcpbigquery", "bigquery"}, "import": "from dagster_gcp import BigQueryResource", "ctor": lambda c: f"BigQueryResource(project=dg.EnvVar('{envname(c)}_PROJECT'))",
                  "env": lambda c: [f"{envname(c)}_PROJECT", "GOOGLE_APPLICATION_CREDENTIALS"], "requirements": ["dagster-gcp"], "registry": ["bigquery_resource"],
                  "note": "credentials come from GOOGLE_APPLICATION_CREDENTIALS (a path to a key file mounted in the deployment) or workload identity"},
@@ -68,13 +82,18 @@ def kind_of(conn_type: str | None) -> str | None:
     return BY_TYPE.get((conn_type or "").strip().lower())
 
 
-def resource_entry(kind: str, conn_id: str) -> str | None:
-    """The Python expression for the resource, or None when the variables are read inside the step."""
+def resource_entry(kind: str, conn_id: str, per_connection: bool = False) -> str | None:
+    """The Python expression for the resource, or None when the variables are read inside the step.
+    `per_connection`: the project has more than one connection of this kind (only Snowflake uses it)."""
     c = KINDS[kind]["ctor"]
-    return c(conn_id) if c else None
+    if not c:
+        return None
+    return c(conn_id, per_connection) if kind == "snowflake" else c(conn_id)
 
 
-def env_names(kind: str | None, conn_id: str) -> list[str]:
+def env_names(kind: str | None, conn_id: str, per_connection: bool = False) -> list[str]:
     if kind is None:
         return [f"{envname(conn_id)}_{f}" for f in UNMAPPED_FIELDS]
+    if kind == "snowflake":
+        return list(KINDS[kind]["env"](conn_id, per_connection))
     return list(KINDS[kind]["env"](conn_id))

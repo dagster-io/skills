@@ -74,9 +74,11 @@ def read_names(path: Path) -> list[tuple[str, str | None]]:
 
 def build(conns: list[tuple[str, str | None]]) -> dict:
     rows = []
+    per_sf = sum(1 for _, t in conns if CN.kind_of(t) == "snowflake") > 1          # two or more Snowflake connections: each gets its own variable names
     for cid, ctype in conns:
         kind = CN.kind_of(ctype)
-        rows.append({"conn_id": cid, "conn_type": ctype, "kind": kind or "unmapped", "resource": CN.resource_entry(kind, cid) if kind else None, "env": CN.env_names(kind, cid),
+        per = per_sf and kind == "snowflake"
+        rows.append({"conn_id": cid, "conn_type": ctype, "kind": kind or "unmapped", "resource": CN.resource_entry(kind, cid, per) if kind else None, "env": CN.env_names(kind, cid, per),
                      "requirements": CN.KINDS[kind]["requirements"] if kind else [], "registry": CN.KINDS[kind]["registry"] if kind else [], "note": CN.KINDS[kind]["note"] if kind else
                      ("no connection type was given (a names-only list)" if ctype is None else ("dagster-azure's ADLS2Resource fits an Azure storage connection, but its credential shape depends on how the connection authenticates: decide it by hand"
                                                                                        if ctype.lower().startswith(("wasb", "azure")) else f"no mapping for the connection type {ctype!r}")), "in_step": bool(kind and CN.KINDS[kind]["ctor"] is None)})

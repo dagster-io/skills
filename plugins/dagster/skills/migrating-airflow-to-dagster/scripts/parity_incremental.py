@@ -146,6 +146,8 @@ def main() -> int:
                 print("  -", ln)
             for ln in output_diff.NOTES:
                 print("  note:", ln)
+            if lines:
+                rc = rc or 1                                                           # a file or table that differs fails the run like a differing task outcome
     return rc
 
 

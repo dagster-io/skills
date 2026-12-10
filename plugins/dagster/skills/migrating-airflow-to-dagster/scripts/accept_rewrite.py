@@ -78,7 +78,7 @@ def g_load(project: Path, pkg: str, module: str | None = None) -> dict[str, Any]
         return gate("definitions_load", r.returncode == 0, "dg check defs" + ("" if r.returncode == 0 else ": " + tail))
     code = ("import sys, dagster as dg\n" f"sys.path[:0] = [{str(project / 'src')!r}, {str(project)!r}]\n" + RPJ.LOAD_DEFS_SOURCE +
             f"dg.Definitions.validate_loadable(load_defs({RPJ.definitions_module(project, pkg)!r}, {module!r}))\n")
-    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=project, env=RPJ.clean_env(project))
+    r = subprocess.run([RPJ.project_python(project), "-c", code], capture_output=True, text=True, cwd=project, env=RPJ.clean_env(project))
     return gate("definitions_load", r.returncode == 0, "`dg` is not installed: the project's definitions were loaded with its own loader instead (Definitions.validate_loadable)" + ("" if r.returncode == 0 else ": " + r.stderr[-600:]))
 
 
@@ -124,7 +124,7 @@ def g_tests(spec: dict[str, Any], module: str | None, project: Path, baseline: P
     tdir.mkdir(exist_ok=True)
     f = tdir / f"test_{spec['dag_id']}_rewrite.py"
     f.write_text(G.render_rewrite(info))
-    r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-W", "ignore", "-rs", str(f)], cwd=project, capture_output=True, text=True, env=RPJ.clean_env(project))
+    r = subprocess.run([RPJ.project_python(project, ("dagster", "pytest")), "-m", "pytest", "-q", "-p", "no:cacheprovider", "-W", "ignore", "-rs", str(f)], cwd=project, capture_output=True, text=True, env=RPJ.clean_env(project))
     tail = [ln for ln in r.stdout.strip().splitlines() if ln.strip()][-1:] or [r.stderr[-200:]]
     ef = info["expect_failure"]
     return gate("generated_tests", r.returncode == 0, f"{f.name}: {tail[0]}" + ("; materialize skipped: " + skip if skip else "") + (f"; EXPECTED FAILURE asserted instead of success: Airflow's own run fails ({ef['why']})" if ef else ""))
@@ -153,7 +153,7 @@ def g_parity(spec: dict[str, Any], project: Path, pkg: str, parity: dict[str, An
             "r = job.execute_in_process(raise_on_error=False)\nvals = {}\n"
             "for d in a:\n    for k in d.keys:\n        try:\n            vals[k.to_user_string()] = repr(r.asset_value(k))[:300]\n        except Exception:\n            pass\n"
             "print(json.dumps({'ok': r.success, 'values': vals}))\n")
-    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=project, env=RPJ.clean_env(project))
+    r = subprocess.run([RPJ.project_python(project), "-c", code], capture_output=True, text=True, cwd=project, env=RPJ.clean_env(project))
     try:
         out = json.loads(r.stdout.strip().splitlines()[-1])
     except (ValueError, IndexError):
@@ -275,7 +275,7 @@ def g_states(spec: dict[str, Any], project: Path, baseline: Path | None, source:
     if baseline is None or not (Path(baseline) / "airflow1.json").exists():
         return gate("task_states", True, "not run (no Airflow baseline for this DAG was given)")
     import compare_behavior as CB
-    res = CB.compare_project(project, spec, baseline, source, python=sys.executable)
+    res = CB.compare_project(project, spec, baseline, source, python=RPJ.project_python(project))
     if res is None:
         return gate("task_states", True, "not run (no Airflow baseline for this DAG was given)")
     bclass = res["baseline"]["class"]
@@ -322,7 +322,7 @@ def run_gates(spec: dict[str, Any], module: str | None, project: Path, defs_dir:
     if not pkg or not texts:
         return [gate("definitions_load", False, f"no rewrite found under {project}: expected src/<package>/defs/ with a Python module or a component folder holding a defs.yaml")]
     header = RPJ.header_text(project, pkg)
-    summary = RPJ.defs_summary(project, pkg, python=sys.executable)
+    summary = RPJ.defs_summary(project, pkg, python=RPJ.project_python(project))
     return [g_load(project, pkg, module), g_tests(spec, module, project, baseline), g_checks(spec, texts, summary), g_parity(spec, project, pkg, parity, header), g_secrets(texts), g_apis(texts, project, pkg),
             g_tasks(spec, header, summary), g_states(spec, project, baseline, source, header), g_decision(spec, header)]
 

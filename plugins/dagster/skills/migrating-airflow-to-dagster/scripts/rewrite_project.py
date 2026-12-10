@@ -235,6 +235,30 @@ def dg_binary(project: Path | None = None) -> str | None:
     return shutil.which("dg")
 
 
+def project_python(project: Path | None, needs: tuple[str, ...] = ("dagster",)) -> str:
+    """The interpreter to run the project's checks with: the project's own virtualenv when it has the modules in `needs`
+    (so its integration packages are importable, as they are for its own `dg`), otherwise this interpreter."""
+    if project:
+        for cand in (Path(project) / ".venv" / "bin" / "python", Path(project) / ".venv" / "Scripts" / "python.exe"):
+            if cand.exists() and _has_modules(str(cand), needs):
+                return str(cand)
+    return sys.executable
+
+
+_MODULE_PROBES: dict[tuple[str, tuple[str, ...]], bool] = {}
+
+
+def _has_modules(python: str, needs: tuple[str, ...]) -> bool:
+    key = (python, needs)
+    if key not in _MODULE_PROBES:
+        probe = "import importlib.util, sys; sys.exit(0 if all(importlib.util.find_spec(m) for m in sys.argv[1:]) else 1)"
+        try:
+            _MODULE_PROBES[key] = subprocess.run([python, "-c", probe, *needs], capture_output=True, timeout=60).returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            _MODULE_PROBES[key] = False
+    return _MODULE_PROBES[key]
+
+
 def clean_env(project: Path, extra: dict[str, str] | None = None) -> dict[str, str]:
     """The environment for running `dg`, pytest or python against the project: an outer virtualenv is not 'active' (`VIRTUAL_ENV` unset, so `dg` does not warn about a mismatch), the project's source is importable."""
     env = {k: v for k, v in os.environ.items() if k != "VIRTUAL_ENV"}

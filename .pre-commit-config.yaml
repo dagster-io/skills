@@ -1,6 +1,6 @@
-# The vendored migrating-airflow-to-dagster and dagster-community-components skills are kept
-# byte-for-byte in sync with their upstream (eric-thomas-dagster/dagster-community-components-cli),
-# so style hooks skip them.
+# The vendored migrating-airflow-to-dagster and dagster-community-components skills track their
+# upstream (eric-thomas-dagster/dagster-community-components-cli; local fixes are listed in
+# migrating-airflow-to-dagster/PATCHES.md), so style hooks skip them to keep re-syncs clean.
 repos:
   # General file checks
   - repo: https://github.com/pre-commit/pre-commit-hooks
