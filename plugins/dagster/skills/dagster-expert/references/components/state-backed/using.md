@@ -175,7 +175,7 @@ class MyApiComponent(dg.StateBackedComponent, dg.Model, dg.Resolvable):
     def build_defs_from_state(
         self, context: dg.ComponentLoadContext, state_path: Path | None
     ) -> dg.Definitions:
-        assets = ...  # build assets from state
+        assets: list[dg.AssetsDefinition] = []  # build assets from state
         op_name = f"refresh_state_{hash(self.defs_state_config.key) % 10**8}"
 
         @dg.op(name=op_name)

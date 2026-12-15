@@ -25,4 +25,4 @@ The `dg api asset get-health` command additionally returns the evidence behind e
 - `freshness_info` — current lag, minutes late, maximum lag, cron schedule
 - `checks_status` — check status with its counts
 
-Use the `dg` command whenever you need to explain *why* an asset is degraded, not just that it is.
+Use the `dg` command whenever you need to explain _why_ an asset is degraded, not just that it is.

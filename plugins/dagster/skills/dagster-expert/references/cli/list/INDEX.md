@@ -18,4 +18,5 @@ For listing definitions or available component types, see `dg list defs` and `dg
 - [dg list component-tree](./component-tree.md) — viewing the component instance hierarchy
 - [dg list envs](./envs.md) — seeing which environment variables the project requires
 - [dg list projects](./projects.md) — listing projects in the current workspace
+
 <!-- END GENERATED INDEX -->

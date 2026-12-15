@@ -1,0 +1,5 @@
+# Codex skill interface. Added in dagster-io/skills; not part of the upstream skill.
+interface:
+  display_name: "Migrate Airflow to Dagster"
+  short_description: "Plan and convert Apache Airflow DAGs to Dagster, then check the result against Airflow"
+  default_prompt: "Assess the Airflow DAGs in this repository for a migration to Dagster and write a wave plan."

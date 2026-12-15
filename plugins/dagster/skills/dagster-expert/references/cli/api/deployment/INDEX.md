@@ -20,4 +20,5 @@ When the Dagster Plus MCP server is connected, prefer `list_deployments` over `d
 - [dg api deployment list](./list.md) — listing deployments in Dagster Plus
 - [dg api deployment settings-get](./settings-get.md) — getting deployment-level settings in Dagster Plus
 - [dg api deployment settings-set](./settings-set.md) — setting deployment settings in Dagster Plus
+
 <!-- END GENERATED INDEX -->

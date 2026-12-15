@@ -15,4 +15,5 @@ Commands for listing and inspecting secrets in a Dagster Plus deployment.
 
 - [dg api secret get](./get.md) — details about a specific secret
 - [dg api secret list](./list.md) — listing secrets in Dagster Plus
+
 <!-- END GENERATED INDEX -->

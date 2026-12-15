@@ -39,7 +39,7 @@ class BaselineManager:
 
     def save_baseline(self, summary: ClaudeExecutionResultSummary) -> None:
         with self.baseline_path.open("w") as f:
-            f.write(serialize_value(summary, indent=2))
+            f.write(serialize_value(summary, indent=2) + "\n")
 
     def save_log(self, result: ClaudeExecutionResult) -> Path:
         """Save execution results to a timestamped run directory.

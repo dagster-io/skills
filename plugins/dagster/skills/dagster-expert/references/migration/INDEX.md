@@ -14,4 +14,5 @@ Dagster evolves its recommended patterns over time. These guides cover common mi
 <!-- BEGIN GENERATED INDEX -->
 
 - [Migrating Sensors to Declarative Automation](./sensors-to-declarative-automation.md) — replacing sensors with automation conditions, converting asset sensors to eager or on_cron
+
 <!-- END GENERATED INDEX -->

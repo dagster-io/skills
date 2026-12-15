@@ -22,4 +22,5 @@ Commands for authenticating with Dagster Plus, managing configuration, and deplo
 - [dg plus deploy](./deploy/deploy.md) — ad-hoc deployment to Dagster Plus
 - [dg plus integrations dbt](./integrations/dbt.md) — managing dbt manifests with Dagster Plus; downloading dbt manifest for dbt --defer or slim CI
 - [dg plus pull env](./pull/env.md) — pulling environment variables from Dagster Plus into a local .env file
+
 <!-- END GENERATED INDEX -->

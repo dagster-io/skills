@@ -32,4 +32,5 @@ Depending on the user's request, choose the appropriate reference file:
 - [dbt: Dependencies](./dependencies.md) — understanding or defining upstream dependencies for dbt models
 - [dbt: Pythonic Integration](./pythonic-integration.md) — using @dbt_assets decorator for programmatic dbt integration
 - [dbt: Scaffolding](./scaffolding.md) — scaffolding a new dbt component in a Dagster project
+
 <!-- END GENERATED INDEX -->

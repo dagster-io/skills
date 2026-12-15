@@ -31,7 +31,9 @@ def _inject_generated_content(file_path: Path, content: str) -> str:
     if begin_idx == -1 or end_idx == -1:
         console.print(f"[red]ERROR:[/red] Markers not found in {file_path}")
         raise typer.Exit(code=1)
-    return text[: begin_idx + len(_BEGIN_MARKER)] + "\n\n" + content + "\n" + text[end_idx:]
+    # Prettier wants a blank line between the list and the end marker; an empty index is just the two markers.
+    body = f"{content}\n\n" if content else ""
+    return text[: begin_idx + len(_BEGIN_MARKER)] + "\n\n" + body + text[end_idx:]
 
 
 def _validate_frontmatter(refs_dir: Path) -> list[str]:

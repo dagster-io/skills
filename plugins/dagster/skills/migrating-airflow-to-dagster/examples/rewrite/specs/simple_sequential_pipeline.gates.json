@@ -1,0 +1,65 @@
+{
+ "dag_id": "simple_sequential_pipeline",
+ "module": "rw_pkg.defs.simple_sequential_pipeline",
+ "passed": true,
+ "gates": [
+  {
+   "gate": "definitions_load",
+   "passed": true,
+   "detail": "dg check defs"
+  },
+  {
+   "gate": "generated_tests",
+   "passed": true,
+   "detail": "test_simple_sequential_pipeline_rewrite.py: ========================= 3 passed, 1 skipped in 0.44s ========================="
+  },
+  {
+   "gate": "asset_checks_present",
+   "passed": true,
+   "detail": "1 asset check(s) in the rewrite; the converter derived 2 from the source (at least 1 is required when it derived any)"
+  },
+  {
+   "gate": "parity",
+   "passed": true,
+   "detail": "outcome and 1 value(s) match Airflow"
+  },
+  {
+   "gate": "no_secret_values",
+   "passed": true,
+   "detail": "none found"
+  },
+  {
+   "gate": "no_invented_apis",
+   "passed": true,
+   "detail": "every import and component type resolves"
+  },
+  {
+   "gate": "tasks_accounted_for",
+   "passed": true,
+   "detail": "every Airflow task is named in the header with what happened to it"
+  },
+  {
+   "gate": "task_states",
+   "passed": true,
+   "detail": "not run (no Airflow baseline for this DAG was given)"
+  },
+  {
+   "gate": "decision_record",
+   "passed": true,
+   "detail": "decision record covers ['retries', 'xcom']; 1 behaviour(s) declared not preserved (retries); 0 fallback(s) to plain Python",
+   "declared": {
+    "flagged": [
+     "retries",
+     "xcom"
+    ],
+    "preserved": [
+     "xcom"
+    ],
+    "not_preserved": {
+     "retries": "Airflow retried one task; here the whole asset retries (one RetryPolicy of 3 retries, 300 s). Alternative if per-step restart mattered: a graph asset with an op per step and a RetryPolicy on each."
+    },
+    "fallback": {}
+   }
+  }
+ ]
+}

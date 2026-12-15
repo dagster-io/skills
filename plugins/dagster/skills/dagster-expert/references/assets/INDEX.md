@@ -46,4 +46,5 @@ triggers:
 - [Advanced Asset Patterns](./advanced-patterns.md) — @multi_asset, @graph_asset, @graph_multi_asset, or asset factories; MaterializeResult, dynamic metadata, MetadataValue types
 - [Asset Definition Properties](./definition-metadata.md) — asset metadata, tags, owners, groups, key_prefix, code_version, AssetSpec properties
 - [Asset Dependencies](./dependencies.md) — asset dependencies, parameter-based deps, deps= external dependencies
+
 <!-- END GENERATED INDEX -->

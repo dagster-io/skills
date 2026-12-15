@@ -37,4 +37,5 @@ To add or delete dynamic partitions, see [dynamic partitions](../dynamic-partiti
 - [dg api asset get-partition-status](./get-partition-status.md) — partition materialization status or stats for an asset
 - [dg api asset get](./get.md) — details about a specific asset
 - [dg api asset list](./list.md) — querying which assets exist in a deployment
+
 <!-- END GENERATED INDEX -->

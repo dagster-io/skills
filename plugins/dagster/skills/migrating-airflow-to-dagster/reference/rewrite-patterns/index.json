@@ -1,0 +1,732 @@
+{
+ "dagster_version_verified": "1.13.31",
+ "statuses": {
+  "VERIFIED": "executed on the installed Dagster and asserted by a test",
+  "PARTIAL": "loaded or wired, or checked against docs/converter, but not exercised end to end",
+  "FAILED": "a claim from an unverified source that was run and refuted"
+ },
+ "note": "Consumed by rewrite_patterns.py (prompt injection) and meant for the converter's emitters: the .py files are importable, tested templates; reuse them rather than writing a second form.",
+ "patterns": [
+  {
+   "id": "branching",
+   "airflow_features": [
+    "BranchPythonOperator",
+    "@task.branch",
+    "BranchDateTimeOperator"
+   ],
+   "detected_by": "operator name contains Branch",
+   "doc": "branching.md",
+   "code": [
+    "branching.py",
+    "branching_plain_fallback.py"
+   ],
+   "native_form": "multi_asset AssetOut(is_required=False) / op Out(is_required=False); graph_asset with fan-in list for the rejoin",
+   "fallback_form": "plain Python in one asset (branching_plain_fallback.py)",
+   "claims": [
+    {
+     "claim": "unyielded optional output skips every step below it; run succeeds",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "can_subset is unnecessary and harmless in a job selecting every asset",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "a regular downstream asset with inputs from two optional branches is skipped if either is skipped (not none_failed_min_one_success)",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "graph_asset op with a fan-in list input runs with whichever branch ran; skipped if none",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "separate assets + AutomationCondition.any_deps_updated() request the join in a later run",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "plain Python in one asset runs only the chosen branch",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "a separate top-level asset below a top-level optional output, a multi_asset optional output (input or deps) or a skipped graph_asset is skipped when ANY upstream is skipped",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "a join graph_asset taking the branch assets as inputs with pass-through ops and a fan-in list runs with the branches that yielded (also when the skipped upstream is a top-level asset); skipped if none",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "an always-yielded marker output lets a join run whatever was skipped; Nothing-typed inputs / deps do not",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "multi_asset with an always-yielded decision spec plus skippable branch specs: the decision asset materializes every run, exactly one branch asset does, the other and what is below it are skipped",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "registry conditional_asset 0.10.194, branch mode: an always-present decision asset `<common parent>/decision` (metadata chosen_branch) plus ONLY the chosen branch is materialized; the other branch is not; the run succeeds (run by scripts/tests/test_rewrite_resource_first.py against the registry venv, skipped when absent)",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "registry conditional_asset 0.10.194: two branch instances sharing a parent path fail with `Duplicate asset key` on `<parent>/decision`; distinct `decision_asset_key` values load and run (the field is not in schema.json)",
+     "status": "VERIFIED"
+    }
+   ],
+   "dagster_cannot_express": [
+    "a distinct skipped state for code folded into plain Python",
+    "same-run rejoin across top-level assets"
+   ]
+  },
+  {
+   "id": "short_circuit",
+   "airflow_features": [
+    "ShortCircuitOperator",
+    "@task.short_circuit"
+   ],
+   "detected_by": "operator name contains ShortCircuit",
+   "doc": "short_circuit.md",
+   "code": [
+    "short_circuit.py"
+   ],
+   "native_form": "optional-output asset or op (generator that returns before yielding)",
+   "fallback_form": "early return in plain Python",
+   "claims": [
+    {
+     "claim": "output_required=False asset that returns before yielding is not materialized; everything below is skipped; run succeeds",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "bare return (no yield) in a non-generator asset skips",
+     "status": "FAILED"
+    },
+    {
+     "claim": "optional-output op in a graph_asset skips the guarded step",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "in a non-generator asset both a bare `return` and `return None` emit None (downstream runs); only a generator with output_required=False that returns before yielding skips",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "multi_asset with an always-yielded task spec and a skippable marker spec (guarded assets depend on the marker): the short-circuit task itself is materialized when the condition is false, the marker and everything below it are skipped, an all_done task depending on the task asset still runs",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "a bare optional-output asset leaves the short-circuit task itself unmaterialized (reads skipped, Airflow: success)",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "registry conditional_asset 0.10.194, short_circuit mode: decision asset is the gate key with `_decision` on its last part (`g/gate` -> `g/gate_decision`, metadata passed); the gate asset is materialized only when the callable is truthy",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "several short-circuit tasks from one callable via a factory: the callable is called once per gate, only the false gate's guarded asset is skipped (tests/test_rewrite_defects.py)",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "registry conditional_asset 0.10.194: three short_circuit instances in one project load and run; the callable is called once each (tests/test_rewrite_defects.py, against the registry venv)",
+     "status": "VERIFIED"
+    }
+   ],
+   "dagster_cannot_express": [
+    "Airflow ignore_downstream_trigger_rules=False tail without a plain-Python or deps workaround"
+   ]
+  },
+  {
+   "id": "skip",
+   "airflow_features": [
+    "AirflowSkipException",
+    "exit code 99 / skip_on_exit_code",
+    "skip_if / run_if"
+   ],
+   "detected_by": "AirflowSkipException|skip_on_exit_code|exit 99|.skip_if(|.run_if( in a callable or argument",
+   "doc": "skip.md",
+   "code": [
+    "skip.py"
+   ],
+   "native_form": "optional-output asset; or metadata airflow/state=skipped + SKIPPED sentinel",
+   "fallback_form": "early return in the asset",
+   "claims": [
+    {
+     "claim": "metadata form records airflow/state=skipped; all_success consumer propagates, all_done consumer runs",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "exit code 99 skips, other non-zero fails",
+     "status": "VERIFIED"
+    }
+   ],
+   "dagster_cannot_express": [
+    "a skipped asset state (only metadata) when the asset is materialized"
+   ]
+  },
+  {
+   "id": "trigger_rules",
+   "airflow_features": [
+    "trigger_rule != all_success",
+    "setup/teardown"
+   ],
+   "detected_by": "task trigger_rule not all_success, or is_setup/is_teardown",
+   "doc": "trigger_rules.md",
+   "code": [
+    "trigger_rules.py"
+   ],
+   "native_form": "success_hook + failure_hook on the asset or graph_asset (all_done); graph_asset fan-in (min_one_success)",
+   "fallback_form": "try/finally in one asset",
+   "claims": [
+    {
+     "claim": "hooks fire on @asset(hooks=...) and @graph_asset(hooks=...) for success and failure",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "try/finally runs cleanup, step then fails",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "run_failure_sensor + handler job wiring loads and the handler job runs",
+     "status": "PARTIAL"
+    },
+    {
+     "claim": "run_failure_sensor fires from a daemon on a real failed run (sensor RUNNING / default_status=RUNNING)",
+     "status": "PARTIAL"
+    },
+    {
+     "claim": "the run_failure_sensor function, evaluated against a failed run record in an ephemeral instance (build_run_status_sensor_context), returns the RunRequest; not equal to a real firing",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "an asset or step below a failed one (and a fan-in join below a failed op) is not executed in the same run; there is no all_done step with its own state after a failure",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "all_done / none_failed tail as a graph_asset with a pass-through op per upstream runs below an optional-output asset that was skipped, keeps the graph edge to it, and is skipped when no upstream materialized (`all_done_tail`)",
+     "status": "VERIFIED"
+    }
+   ],
+   "dagster_cannot_express": [
+    "one_failed/all_failed inside the run",
+    "an all_done task with its own success state after a failure"
+   ]
+  },
+  {
+   "id": "mapped_tasks",
+   "airflow_features": [
+    "expand",
+    "expand_kwargs",
+    "partial().expand"
+   ],
+   "detected_by": "task is_mapped or expand; or `.expand(` / `map_indexes=` in a callable, or a dynamic-mapping tag/description (a mapped task group's members are not marked mapped)",
+   "doc": "mapped_tasks.md",
+   "code": [
+    "mapped_tasks.py"
+   ],
+   "native_form": "DynamicOut + .map() + .collect() in a graph_asset",
+   "fallback_form": "for loop in the asset; DynamicPartitionsDefinition when items are tracked units",
+   "claims": [
+    {
+     "claim": "collect gathers the mapped results into one downstream step",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "one failed item fails the run, the others ran, the step after collect did not (as Airflow)",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "with the default DynamicOut() an empty expansion collects [] and the step below runs (Airflow skips)",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "DynamicPartitionsDefinition partition materializes",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "DynamicOut(is_required=False): zero items = output not yielded, steps below .map()/.collect() skipped, run status SUCCESS, asset not materialized (Airflow's skip on empty expand)",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "a mapped op annotated `-> None` cannot be collected (collecting step fails with FileNotFoundError); an unannotated op returning nothing collects and the run succeeds",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "a @dg.graph (task group body) mapped over a DynamicOut and collected in a graph_asset runs one step per task per item and collects the group's return values",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "mapped task group: the collected list is in item order when each item carries its index (`collected[1]` is what `map_indexes=1` pulled)",
+     "status": "VERIFIED"
+    }
+   ],
+   "dagster_cannot_express": [
+    "Airflow's skipped mapped task with 0 instances unless the collecting step has an optional output"
+   ]
+  },
+  {
+   "id": "mapped_skip",
+   "airflow_features": [
+    "AirflowSkipException in a mapped task or a .map() function",
+    "exit 99 in a mapped bash task"
+   ],
+   "detected_by": "a mapped task (is_mapped / expand) whose callable or expand-argument source has a skip signal",
+   "doc": "mapped_skip.md",
+   "code": [
+    "mapped_skip.py"
+   ],
+   "native_form": "DynamicOut(is_required=False) + a mapped op with Out(is_required=False) that yields nothing for a skipped item; index-keyed values sorted in the collector",
+   "fallback_form": "filter a sentinel in the collect callable (registry dynamic_fanout_asset) or in a loop",
+   "claims": [
+    {
+     "claim": "a mapped op with Out(is_required=False) that returns without yielding drops that item from the collected list (success items only, in index order: Airflow's XCom list)",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "every item skipped: the collecting step is STEP_SKIPPED, the run succeeds and the asset is not materialized",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "registry dynamic_fanout_asset 0.10.194: a sentinel returned by the process callable and filtered in collect_callable_path gives the success-only list",
+     "status": "VERIFIED"
+    }
+   ],
+   "dagster_cannot_express": [
+    "a per-item skipped state (the step ends success with no output)"
+   ]
+  },
+  {
+   "id": "sensors",
+   "airflow_features": [
+    "sensors with timeout/soft_fail/mode",
+    "deferrable sensors",
+    "async external jobs"
+   ],
+   "detected_by": "task has sensor facts, an operator named *Sensor, or deferrable=True",
+   "doc": "sensors.md",
+   "code": [
+    "sensors.py"
+   ],
+   "native_form": "@sensor emitting RunRequest; asset A submits + sensor polls + asset B in its own run; Pipes",
+   "fallback_form": "poll_until inside the asset",
+   "claims": [
+    {
+     "claim": "poll_until: true, timeout, soft_fail skipped metadata (fake clock)",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "condition_sensor / job_done_sensor return SkipReason / RunRequest as expected when called",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "sensors scheduled by a daemon and firing in a deployment",
+     "status": "PARTIAL"
+    }
+   ],
+   "dagster_cannot_express": [
+    "a timeout state for a sensor moved outside the run",
+    "reschedule mode exactly"
+   ]
+  },
+  {
+   "id": "depends_on_past",
+   "airflow_features": [
+    "depends_on_past",
+    "wait_for_downstream"
+   ],
+   "detected_by": "task depends_on_past or wait_for_downstream",
+   "doc": "depends_on_past.md",
+   "code": [
+    "depends_on_past.py"
+   ],
+   "native_form": "step-event check that fails when the previous run failed",
+   "fallback_form": "self-dependency on the previous partition (declared only)",
+   "claims": [
+    {
+     "claim": "latest STEP_FAILURE newer than latest materialization blocks the next run; first and recovered runs run",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "partitioned self-dependency with TimeWindowPartitionMapping(-1,-1) is accepted",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "that self-dependency blocks a manual partition run",
+     "status": "FAILED"
+    },
+    {
+     "claim": "AutomationCondition.eager() / on_missing() on the previous-partition self-dependency drive the chain (evaluated against an ephemeral instance: 0 partitions requested before and after the first partition materialized; a daemon was not run)",
+     "status": "FAILED"
+    },
+    {
+     "claim": "in-asset guard using instance.get_materialized_partitions(asset_key) blocks a partition whose predecessor is missing and allows the first and in-order partitions",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "instance.get_materialization_count_for_partition exists (named by an unverified source)",
+     "status": "FAILED"
+    }
+   ],
+   "dagster_cannot_express": [
+    "Airflow's waiting (not failed) state"
+   ]
+  },
+  {
+   "id": "cross_dag",
+   "airflow_features": [
+    "TriggerDagRunOperator",
+    "ExternalTaskSensor",
+    "asset-triggered schedules"
+   ],
+   "detected_by": "operator TriggerDagRun/ExternalTask*, or schedule.assets",
+   "doc": "cross_dag.md",
+   "code": [
+    "cross_dag.py"
+   ],
+   "native_form": "asset dependency + AutomationCondition.eager()/on_cron; run_status_sensor yielding RunRequest(run_config=...)",
+   "fallback_form": "(none: no plain-Python equivalent)",
+   "claims": [
+    {
+     "claim": "eager() requests the downstream after the upstream updates",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "on_cron and run_status_sensor definitions load",
+     "status": "PARTIAL"
+    },
+    {
+     "claim": "run_status_sensor fires on a real run",
+     "status": "PARTIAL"
+    }
+   ],
+   "dagster_cannot_express": [
+    "wait_for_completion=True (a trigger that blocks)"
+   ]
+  },
+  {
+   "id": "pools",
+   "airflow_features": [
+    "pool",
+    "pool_slots",
+    "max_active_tis_per_dag",
+    "max_active_runs"
+   ],
+   "detected_by": "task pool not default_pool, or max_active_tis_per_dag",
+   "doc": "pools.md",
+   "code": [
+    "pools.py"
+   ],
+   "native_form": "first-class pool= on asset/op (not graph_asset); limit via dagster instance concurrency set",
+   "fallback_form": "(none)",
+   "claims": [
+    {
+     "claim": "pool= exists on asset, multi_asset and op, not on graph_asset",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "`dagster instance concurrency set|get` CLI exists",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "pool limit enforced under load",
+     "status": "PARTIAL"
+    },
+    {
+     "claim": "max_active_runs via run tag + deployment concurrency limit (as the converter does)",
+     "status": "PARTIAL"
+    },
+    {
+     "claim": "pool= is an op attribute; op_tags dagster/concurrency_key is a different, older tag and does not set pool",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "QueuedRunCoordinator tag_concurrency_limits works at run level on run tags (docs only, not run)",
+     "status": "PARTIAL"
+    }
+   ],
+   "dagster_cannot_express": [
+    "pool_slots > 1",
+    "per-run task limits"
+   ]
+  },
+  {
+   "id": "xcom",
+   "airflow_features": [
+    "xcom_push/pull",
+    "task return values",
+    "TaskFlow"
+   ],
+   "detected_by": "a task with reads_value_from",
+   "doc": "xcom.md",
+   "code": [
+    "xcom.py"
+   ],
+   "native_form": "return value as asset argument; add_output_metadata for observability",
+   "fallback_form": "local variables inside a folded asset",
+   "claims": [
+    {
+     "claim": "value flows as asset argument; metadata via add_output_metadata and Output(metadata=)",
+     "status": "VERIFIED"
+    }
+   ],
+   "dagster_cannot_express": [
+    "xcom with many tasks_ids pulled by key without restructuring"
+   ]
+  },
+  {
+   "id": "task_groups",
+   "airflow_features": [
+    "TaskGroup"
+   ],
+   "detected_by": "a task with a group",
+   "doc": "task_groups.md",
+   "code": [
+    "task_groups.py"
+   ],
+   "native_form": "group_name + key_prefix assets; factory for template groups",
+   "fallback_form": "fold into one asset",
+   "claims": [
+    {
+     "claim": "group_name/key_prefix produce group/task keys; factory builds template groups",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "consumers of a prefixed asset must name the key via AssetIn(key=...)",
+     "status": "VERIFIED"
+    }
+   ],
+   "dagster_cannot_express": [
+    "the Airflow UI's collapsed group"
+   ]
+  },
+  {
+   "id": "templating_config",
+   "airflow_features": [
+    "Jinja {{ ds }} / data_interval_*",
+    "params",
+    "Variables",
+    "connections"
+   ],
+   "detected_by": "{{ in arguments/templates, params./var., Variable.get, context['ds'], or any connection",
+   "doc": "templating_config.md",
+   "code": [
+    "templating_config.py"
+   ],
+   "native_form": "partition_key / partition_time_window; dg.Config; EnvVar; ConfigurableResource",
+   "fallback_form": "run time for unpartitioned assets (not the interval)",
+   "claims": [
+    {
+     "claim": "partition_key/partition_time_window give ds, ds_add and the interval",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "dg.Config field replaces params",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "ConfigurableResource with EnvVar fields, replaceable by a mock",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "the table agrees line by line with convert_ir.py's SUPPORTED_CTX/SUPPORTED_MACROS",
+     "status": "PARTIAL"
+    }
+   ],
+   "dagster_cannot_express": [
+    "the data interval without a partitions_def"
+   ]
+  },
+  {
+   "id": "venv_pipes",
+   "airflow_features": [
+    "PythonVirtualenvOperator",
+    "@task.virtualenv",
+    "branch virtualenv variants",
+    "ExternalPythonOperator",
+    "@task.external_python",
+    "@task.docker",
+    "@task.kubernetes",
+    "DockerOperator",
+    "KubernetesPodOperator"
+   ],
+   "detected_by": "operator name with Virtualenv / ExternalPython / PythonExternal (decorated) / DockerOperator / _DockerDecorated / KubernetesPod / _KubernetesDecorated",
+   "doc": "venv_pipes.md",
+   "code": [
+    "venv_pipes.py",
+    "_venv_pipes_task.py"
+   ],
+   "native_form": "virtualenv: NO equivalent (run in the project's environment, add requirements to project dependencies; conflicts mean a separate code location); external_python: PipesSubprocessClient with extras in, logs and metadata streamed, return value out, interpreter from an env var with a default, loud failure if missing; containers: PipesDockerClient / PipesK8sClient / PipesECSClient or executor step tags",
+   "fallback_form": "in-process asset in the project's environment (also the virtualenv form)",
+   "claims": [
+    {
+     "claim": "a Pipes subprocess run materializes the asset with the reported metadata",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "a missing interpreter fails the run loudly",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "extras reach the external interpreter, its logs appear in the run, the returned value is the asset value and is also recorded as metadata airflow/return_value",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "the interpreter path is taken from an environment variable with a default",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "a virtualenv task has no equivalent: the in-process asset in the project's environment runs",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "requirements conflicts need a separate code location (design statement)",
+     "status": "PARTIAL"
+    },
+    {
+     "claim": "PipesDockerClient / PipesK8sClient run the function in an image (signatures as the converter uses them; checked against a recording fake only)",
+     "status": "PARTIAL"
+    },
+    {
+     "claim": "executor step tags (dagster-k8s/config container_config.image) give a step its own image; PipesECSClient",
+     "status": "PARTIAL"
+    }
+   ],
+   "dagster_cannot_express": [
+    "building a virtualenv per step at run time (no equivalent by design)"
+   ],
+   "unverified": [
+    "container clients and executor step tags: no Docker daemon, cluster or ECS here, dagster-docker / dagster-k8s not installed in the test environment"
+   ]
+  },
+  {
+   "id": "timeouts_sla",
+   "airflow_features": [
+    "execution_timeout",
+    "dagrun_timeout",
+    "sla",
+    "sla_miss_callback"
+   ],
+   "detected_by": "execution_timeout_s or sla_s or an sla callback",
+   "doc": "timeouts_sla.md",
+   "code": [
+    "timeouts_sla.py"
+   ],
+   "native_form": "job tag dagster/max_runtime (seconds); freshness_policy=FreshnessPolicy.time_window(fail_window=...)",
+   "fallback_form": "deadline in code",
+   "claims": [
+    {
+     "claim": "the tag and the freshness policy attach to the definitions",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "the tag terminates a run (needs run monitoring in dagster.yaml)",
+     "status": "PARTIAL"
+    },
+    {
+     "claim": "dagster/max_runtime in job/define_asset_job tags= lands on the run record; the same key in op_tags stays an op tag",
+     "status": "VERIFIED"
+    }
+   ],
+   "dagster_cannot_express": [
+    "SLA measured from scheduled start"
+   ]
+  },
+  {
+   "id": "latest_only",
+   "airflow_features": [
+    "LatestOnlyOperator"
+   ],
+   "detected_by": "operator name contains LatestOnly",
+   "doc": "latest_only.md",
+   "code": [
+    "latest_only.py"
+   ],
+   "native_form": "unpartitioned downstream + AutomationCondition.eager() + BackfillPolicy.single_run()",
+   "fallback_form": "(none)",
+   "claims": [
+    {
+     "claim": "the closest form loads",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "what a multi-partition backfill does end to end",
+     "status": "PARTIAL"
+    },
+    {
+     "claim": "BackfillPolicy.single_run: one run covers the range; partition_time_window/partition_keys readable, partition_key raises, the default fs IO manager cannot persist a multi-partition value (MaterializeResult works); in-process range run, not a daemon-launched backfill",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "a daemon-launched multi-partition backfill producing one run per partition without single_run",
+     "status": "PARTIAL"
+    }
+   ],
+   "dagster_cannot_express": [
+    "skipping downstream for non-latest intervals"
+   ]
+  },
+  {
+   "id": "callbacks",
+   "airflow_features": [
+    "on_failure_callback",
+    "on_success_callback",
+    "on_retry_callback",
+    "on_skipped_callback",
+    "on_execute_callback",
+    "DAG-level callbacks",
+    "callbacks as a list",
+    "default_args callbacks"
+   ],
+   "detected_by": "a task with callback_sources (or a callbacks list with on_*), a DAG with dag_callbacks",
+   "doc": "callbacks.md",
+   "code": [
+    "callbacks.py"
+   ],
+   "native_form": "@dg.failure_hook / @dg.success_hook on the asset or graph_asset; run_status_sensor for DAG-level callbacks",
+   "fallback_form": "calls inside the step (on_retry, on_skipped, on_execute)",
+   "claims": [
+    {
+     "claim": "a failure hook fires once, after the last attempt, with the exception; a success hook fires on success only",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "hooks do not fire on a retry: the step calls on_retry itself before raising RetryRequested",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "a hook on a graph_asset covers its ops",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "a callback list is called in order; a raising callback does not change the task state",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "a DAG-level callback in a run-status sensor evaluated against a failed run record",
+     "status": "VERIFIED"
+    },
+    {
+     "claim": "a daemon firing the sensor on a real run",
+     "status": "PARTIAL"
+    }
+   ]
+  },
+  {
+   "id": "custom_operators",
+   "airflow_features": [
+    "BaseOperator subclass in plugins/",
+    "@provide_session",
+    "session.query(Variable|Connection)"
+   ],
+   "detected_by": "a task with operator_class in the spec, or reads_metadata_db",
+   "doc": "custom_operators.md",
+   "code": [
+    "custom_operators.py"
+   ],
+   "native_form": "the execute body as a plain function in an asset; Variables as environment variables, Connections as AIRFLOW_CONN_<ID> or a resource",
+   "fallback_form": "(none)",
+   "claims": [
+    {
+     "claim": "Variable and Connection read from the environment give the same values the metadata-database query returned; a missing seed fails naming the variable",
+     "status": "VERIFIED"
+    }
+   ]
+  }
+ ]
+}

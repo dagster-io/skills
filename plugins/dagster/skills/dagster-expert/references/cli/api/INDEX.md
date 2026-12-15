@@ -38,4 +38,5 @@ Some areas run the other way and exist only on the MCP server: [insights metrics
 - [dg api schedule](./schedule/INDEX.md) — schedule operations, schedule details, schedule ticks; listing schedules, getting schedule info, schedule tick history
 - [dg api secret](./secret/INDEX.md) — listing or inspecting secrets in a Dagster Plus deployment
 - [dg api sensor](./sensor/INDEX.md) — sensor operations, sensor details, sensor ticks; listing sensors, getting sensor info, sensor tick history
+
 <!-- END GENERATED INDEX -->

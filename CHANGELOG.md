@@ -9,12 +9,28 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **migrating-airflow-to-dagster**: New skill for migrating Apache Airflow DAGs to Dagster: inventory,
+  wave planning, a deterministic DAG converter and a spec-driven rewrite route, parity checks against
+  Airflow, and per-DAG cutover checklists. Vendored from
+  `eric-thomas-dagster/dagster-community-components-cli`, with fixes to parity exit codes, Snowflake
+  connection names, the rewrite gates' interpreter and parity-run resources (see the skill's
+  `PATCHES.md`).
+- **dagster-community-components**: New skill for finding and using components from the Dagster
+  Community Components registry with the `dagster-component` CLI. Vendored from the same upstream.
 - **Dagster+ MCP Server**: Added configuration for the Dagster+ MCP server to bundle it with the plugin.
 - **dagster-expert**: Documented the Dagster+ MCP server's tools for schedules and sensors (including
   starting and stopping them), partitions and dynamic partitions, backfills, column lineage, code
   location redeploys, and custom metrics.
 - **Plugin metadata**: The plugin manifest now declares `author`, `license`, `homepage`,
   `repository`, and `keywords` so marketplace listings show full attribution.
+
+### Fixed
+
+- **dagster-expert**: Fixed code examples that failed the snippet checks (a missing `datetime` import, Ellipsis
+  placeholders, Fivetran override parameter names, and `since_last_handled()` on `code_version_changed()`)
+  and a broken link to the `dg list components` reference.
+- **Repository tooling**: `generate-index` now writes the blank line Prettier expects before the end
+  marker, and eval baselines end with a newline, so `pre-commit run --all-files` passes.
 
 ### Changed
 
