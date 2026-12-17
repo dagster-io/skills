@@ -24,7 +24,7 @@ test = [
     "dagster",
     "dagster-duckdb",
     "dagster-fivetran",
-    "dagster-dbt",
+    "dagster-dbt[dbt-core]",
     "markdown-it-py",
     "pandas",
     "pyright",
