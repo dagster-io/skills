@@ -85,7 +85,7 @@ See [Designing Component Integrations](../components/designing-component-integra
 - [dagster-deltalake](./dagster-deltalake/INDEX.md) — lakehouse storage with Delta Lake
 - [dagster-deltalake-pandas](./dagster-deltalake-pandas/INDEX.md) — delta lake pandas, deltalake dataframe
 - [dagster-deltalake-polars](./dagster-deltalake-polars/INDEX.md) — delta lake polars, deltalake dataframe
-- [dagster-dlt](./dagster-dlt/INDEX.md) — dlt, data load tool, declarative pipelines
+- [dagster-dlt](./dagster-dlt/INDEX.md) — dlt, data load tool, declarative pipelines; dlt secrets, credentials, secrets.toml
 - [dagster-docker](./dagster-docker/INDEX.md) — containerized execution with Docker
 - [dagster-duckdb](./dagster-duckdb/INDEX.md) — in-process analytical queries with DuckDB
 - [dagster-duckdb-pandas](./dagster-duckdb-pandas/INDEX.md) — duckdb pandas, duckdb dataframe

@@ -23,6 +23,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   location redeploys, and custom metrics.
 - **Plugin metadata**: The plugin manifest now declares `author`, `license`, `homepage`,
   `repository`, and `keywords` so marketplace listings show full attribution.
+- **dagster-expert**: The dagster-dlt reference now recommends environment variables for dlt secrets
+  and shows dlt's `SOURCES__...` / `DESTINATION__...__CREDENTIALS__...` naming.
 
 ### Fixed
 
