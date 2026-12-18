@@ -10,7 +10,7 @@
   "homepage": "https://github.com/dagster-io/skills",
   "repository": "https://github.com/dagster-io/skills",
   "license": "Apache-2.0",
-  "logo": "../../assets/dagster-reversed-mark.svg",
+  "logo": "./assets/icon.png",
   "keywords": [
     "dagster",
     "data-pipelines",

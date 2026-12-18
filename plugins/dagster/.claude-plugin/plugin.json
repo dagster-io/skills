@@ -8,6 +8,7 @@
   },
   "homepage": "https://github.com/dagster-io/skills",
   "repository": "https://github.com/dagster-io/skills",
+  "icon": "./assets/icon.png",
   "license": "Apache-2.0",
   "privacyPolicyUrl": "https://dagster.io/privacy",
   "supportUrl": "https://dagster.io/support",
